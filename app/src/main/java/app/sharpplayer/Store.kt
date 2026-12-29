@@ -125,7 +125,7 @@ fun toUtf8Srt(context: Context, bytes: ByteArray): Uri {
 class Prefs(context: Context) {
     private val p = context.getSharedPreferences("player", Context.MODE_PRIVATE)
     var unsharp: Float
-        get() = p.getFloat("unsharp", 0f)
+        get() = p.getFloat("unsharp", 0.75f)
         set(v) = p.edit().putFloat("unsharp", v).apply()
     var sharpenOn: Boolean
         get() = p.getBoolean("sharpenOn", true)
@@ -137,7 +137,7 @@ class Prefs(context: Context) {
         get() = p.getFloat("radiusStrength", 0.1f)
         set(v) = p.edit().putFloat("radiusStrength", v).apply()
     var cas: Float
-        get() = p.getFloat("cas", 0f)
+        get() = p.getFloat("cas", 0.45f)
         set(v) = p.edit().putFloat("cas", v).apply()
     var lastId: Long
         get() = p.getLong("last", -1)

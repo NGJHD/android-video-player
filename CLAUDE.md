@@ -9,7 +9,8 @@ Their videos: mostly 720p and 1080p `.mkv`/`.mp4` with AC3 or DTS sound, SRT or 
 ## Requirements (from the owner)
 
 **Sharpening**
-- Unsharp mask and CAS, each with its own slider, usable together. Live, also when paused. Hold to compare, Cancel, on/off switch.
+- Unsharp mask and CAS, each with its own slider, usable together (defaults 75% and 45%, so a fresh install sharpens).
+  Live, also when paused. Hold to compare, Cancel, on/off switch.
 - Those two sliders are set for 1080p and must mean the same on every video. Never scale them behind the scenes.
 - Videos that are enlarged to fit the screen get an automatic Strength and Radius on top, from the enlargement, not the
   resolution. Two sliders set how strongly each reacts (defaults 50% and 10%). The aim: set everything once, never touch it

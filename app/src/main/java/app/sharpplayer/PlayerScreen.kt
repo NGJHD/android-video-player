@@ -88,6 +88,7 @@ fun PlayerScreen(a: PlayerActivity) = MaterialTheme(Colors) {
     var aspect by remember { mutableStateOf(Aspect.FIT) }
     var hint by remember { mutableStateOf<Hint?>(null) }
     var pressed by remember { mutableIntStateOf(0) } // restarts the auto-hide timer
+    var panelHeight by remember { mutableIntStateOf(0) } // of a panel at the bottom
     var barHeight by remember { mutableIntStateOf(0) } // the bottom controls, taskbar included
     val short = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 500.dp
     val flash = remember { Animatable(0f) }
@@ -112,10 +113,15 @@ fun PlayerScreen(a: PlayerActivity) = MaterialTheme(Colors) {
                 setStyle(CaptionStyleCompat(AColor.WHITE, 0, 0, CaptionStyleCompat.EDGE_TYPE_OUTLINE, AColor.BLACK, null))
             }
         }, Modifier.fillMaxSize().padding(
-            // The margin setting, or just above the controls if those would cover the text.
+            // The margin setting, or just above the controls or the panel if those would cover the text.
             bottom = with(LocalDensity.current) {
                 val margin = a.subtitleMargin * LocalWindowInfo.current.containerSize.height
-                maxOf(margin, if (controls && panel == Panel.NONE) barHeight.toFloat() else 0f).toDp()
+                val covered = when (panel) {
+                    Panel.NONE -> if (controls) barHeight else 0
+                    Panel.SUBTITLES -> 0 // is at the top
+                    else -> if (short) 0 else panelHeight // no room above it on a short screen
+                }
+                maxOf(margin, covered.toFloat()).toDp()
             },
         )) {
             // The same physical size everywhere: not relative to the view, which shrinks when controls show.
@@ -230,7 +236,7 @@ fun PlayerScreen(a: PlayerActivity) = MaterialTheme(Colors) {
             Modifier.align(
                 if (panel != Panel.SUBTITLES) Alignment.BottomCenter else if (short) Alignment.TopStart else Alignment.TopCenter,
             )
-                .safeDrawingPadding().padding(12.dp).widthIn(max = if (panel == Panel.SUBTITLES && short) 340.dp else 560.dp).fillMaxWidth(),
+                .onSizeChanged { panelHeight = it.height }.safeDrawingPadding().padding(12.dp).widthIn(max = if (panel == Panel.SUBTITLES && short) 340.dp else 560.dp).fillMaxWidth(),
             RoundedCornerShape(16.dp), Color(0xDD17202A), Color.White,
         ) {
             Column(Modifier.padding(20.dp, 14.dp).verticalScroll(rememberScrollState())) {
@@ -283,7 +289,7 @@ private fun SpeedPanel(a: PlayerActivity) {
     fun fraction(speed: Float) = (speed - from) / (to - from)
     Text("Speed  ${"%.2f".format(a.speed)}X")
     Box {
-        Slider(a.speed, { a.changeSpeed((it * 20).roundToInt() / 20f) }, valueRange = from..to)
+        Slider(a.speed, { moved -> a.changeSpeed(Speeds.minBy { abs(it - moved) }) }, valueRange = from..to) // only stops at the dots
         Canvas(Modifier.matchParentSize()) {
             Speeds.dropLast(1).forEach { v -> // the slider draws the last one itself
                 if (abs(v - a.speed) < 0.06f) return@forEach // under the thumb
