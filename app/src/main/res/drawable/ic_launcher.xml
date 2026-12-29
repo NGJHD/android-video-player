@@ -1,0 +1,8 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background><shape><solid android:color="#17202A" /></shape></background>
+    <foreground>
+        <vector android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#3E8EF7" android:pathData="M42,34 L76,54 L42,74 Z" />
+        </vector>
+    </foreground>
+</adaptive-icon>

@@ -1,0 +1,16 @@
+STANDARD.md
+
+.gradle/
+.kotlin/
+.idea/
+*.iml
+build/
+local.properties
+
+# APKs belong in a release, not in git
+*.apk
+
+# Signing key and passwords never enter git
+keystore.properties
+*.jks
+*.keystore
