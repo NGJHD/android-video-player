@@ -22,7 +22,7 @@ class SharpenParams {
     @Volatile var boxWidth = 0 // the player area on screen
     @Volatile var boxHeight = 0
     @Volatile var crop = Crop.NONE
-    @Volatile var radius = 0.5f // 0..1, see [autoRadius]
+    @Volatile var radius = 0.1f // 0..1, see [autoRadius]
     @Volatile var strength = 0.5f // 0..1, see [autoStrength]
     @Volatile var scale = 1f // screen size / video size, set by the first GL step
     val active get() = enabled && (unsharp > 0f || cas > 0f)

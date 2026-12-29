@@ -12,7 +12,8 @@ Their videos: mostly 720p and 1080p `.mkv`/`.mp4` with AC3 or DTS sound, SRT or 
 - Unsharp mask and CAS, each with its own slider, usable together. Live, also when paused. Hold to compare, Cancel, on/off switch.
 - Those two sliders are set for 1080p and must mean the same on every video. Never scale them behind the scenes.
 - Videos that are enlarged to fit the screen get an automatic Strength and Radius on top, from the enlargement, not the
-  resolution. Two sliders set how strongly each reacts. The aim: set everything once, never touch it per video.
+  resolution. Two sliders set how strongly each reacts (defaults 50% and 10%). The aim: set everything once, never touch it
+  per video.
 
 **Player**
 - What is on screen when the finger lifts after a drag is the frame that stays: no jump.
@@ -21,7 +22,8 @@ Their videos: mostly 720p and 1080p `.mkv`/`.mp4` with AC3 or DTS sound, SRT or 
 - Brightness: the last level set in the app, for every video, ignoring the phone's.
 - Rotate cycles Auto (follows the tilt even with the phone's auto-rotate off), Landscape, Portrait, until the app is closed.
 - Subtitle font size, margin and offset. The size on screen must match the setting everywhere.
-- Prefer immediate actions to pop-ups (Fit just cycles). Toolbar buttons are grouped by purpose: put a new one in its group.
+- Prefer immediate actions to pop-ups (Fit just cycles). Toolbar buttons are grouped by purpose, each
+  group in a visible box: put a new one in its group. Toggles say what they did in a toast.
 
 **Library**
 - Folders, then videos. Long press starts multi-select; Exclude and Delete (red) as words in the top bar.

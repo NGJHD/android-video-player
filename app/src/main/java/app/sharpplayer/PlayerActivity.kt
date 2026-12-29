@@ -79,7 +79,7 @@ class PlayerActivity : ComponentActivity() {
     var unsharp by mutableFloatStateOf(0f)
     var cas by mutableFloatStateOf(0f)
     var sharpenOn by mutableStateOf(true)
-    var radius by mutableFloatStateOf(0.5f)
+    var radius by mutableFloatStateOf(0.1f)
     var strength by mutableFloatStateOf(0.5f)
     private var videoWidth by mutableIntStateOf(0)
     /** How much the video is enlarged to fit the screen, as in [SharpenParams.scale]. */
@@ -503,11 +503,13 @@ class PlayerActivity : ComponentActivity() {
 
     fun toggleLoop() {
         looping = !looping
+        toast(if (looping) "Video is now on repeat mode" else "Video is no longer on repeat mode")
         player.repeatMode = if (looping) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
     }
 
     fun toggleMute() {
         muted = !muted
+        toast("Video is now ${if (muted) "muted" else "unmuted"}")
         player.volume = if (muted) 0f else 1f
     }
 

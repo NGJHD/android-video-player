@@ -9,6 +9,7 @@ import android.util.TypedValue
 import android.view.inputmethod.EditorInfo
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -42,6 +43,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.LocalDensity
@@ -57,6 +59,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -160,9 +164,9 @@ fun PlayerScreen(a: PlayerActivity) = MaterialTheme(Colors) {
                 }
                 Btn(Icons.Filled.Info, "Information") { panel = Panel.INFO }
             }
-            // Grouped by purpose. On the narrow cover screen whole groups move to the next line.
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                Row(verticalAlignment = Alignment.CenterVertically) { // the picture
+            // Grouped by purpose, each in its own box. On the narrow cover screen whole groups move to the next line.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Group { // the picture
                     val sharp = if (a.sharpening) Blue else Color.White
                     TextButton({ panel = Panel.SHARPEN }) {
                         Icon(Icons.Filled.AutoFixHigh, null, tint = sharp)
@@ -183,7 +187,7 @@ fun PlayerScreen(a: PlayerActivity) = MaterialTheme(Colors) {
                         "Rotation: ${rotation.name.lowercase()}", tint = if (rotation == Rotation.AUTO) Color.White else Blue,
                     ) { a.rotate(); pressed++ }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) { // playback
+                Group { // playback
                     TextButton({ panel = Panel.SPEED }) {
                         Text("${a.speed.toString().removeSuffix(".0")}X", color = if (a.speed != 1f) Blue else Color.White, fontSize = 16.sp)
                     }
@@ -232,11 +236,7 @@ fun PlayerScreen(a: PlayerActivity) = MaterialTheme(Colors) {
             Column(Modifier.padding(20.dp, 14.dp).verticalScroll(rememberScrollState())) {
                 when (panel) {
                     Panel.SHARPEN -> SharpenPanel(a) { close() }
-                    Panel.SPEED -> {
-                        Text("Speed ${"%.2f".format(a.speed)}X")
-                        Slider(a.speed, { a.changeSpeed((it * 20).roundToInt() / 20f) }, valueRange = 0.25f..3f)
-                        Row { listOf(0.75f, 1f, 1.25f, 1.5f, 2f).forEach { s -> TextButton({ a.changeSpeed(s) }) { Text("$s") } } }
-                    }
+                    Panel.SPEED -> SpeedPanel(a)
                     Panel.SUBTITLES -> {
                         Choice("Off", !a.subtitlesOn || a.subtitles.isEmpty()) { a.chooseSubtitle(null) }
                         a.subtitles.forEach { (name, g) -> Choice(name, a.subtitlesOn && g.isSelected) { a.chooseSubtitle(g) } }
@@ -265,6 +265,56 @@ fun PlayerScreen(a: PlayerActivity) = MaterialTheme(Colors) {
         )
     }
 }
+
+@Composable
+private fun Group(content: @Composable RowScope.() -> Unit) = Row(
+    Modifier.border(1.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(14.dp))
+        .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(14.dp)).padding(horizontal = 4.dp),
+    verticalAlignment = Alignment.CenterVertically, content = content,
+)
+
+private val Speeds = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f, 2.5f, 3f)
+
+/** A slider with a dot at each marked speed, and its label right below. Tapping a label sets that speed. */
+@Composable
+private fun SpeedPanel(a: PlayerActivity) {
+    val from = Speeds.first()
+    val to = Speeds.last()
+    fun fraction(speed: Float) = (speed - from) / (to - from)
+    Text("Speed  ${"%.2f".format(a.speed)}X")
+    Box {
+        Slider(a.speed, { a.changeSpeed((it * 20).roundToInt() / 20f) }, valueRange = from..to)
+        Canvas(Modifier.matchParentSize()) {
+            Speeds.dropLast(1).forEach { v -> // the slider draws the last one itself
+                if (abs(v - a.speed) < 0.06f) return@forEach // under the thumb
+                val x = thumbX(fraction(v), size.width).coerceAtLeast(8.dp.toPx()) // clear of the rounded end
+                drawCircle(if (v < a.speed) Color.White else Blue, 2.5.dp.toPx(), Offset(x, center.y))
+            }
+        }
+    }
+    Layout({
+        Speeds.forEach { v ->
+            val chosen = abs(v - a.speed) < 0.01f
+            Text(
+                v.toString().removeSuffix(".0"), Modifier.clickable { a.changeSpeed(v) }.padding(vertical = 10.dp),
+                // In dp, not sp: larger text would overlap on the cover screen.
+                if (chosen) Blue else Color.White, with(LocalDensity.current) { 13.dp.toSp() }, letterSpacing = 0.sp,
+                fontWeight = if (chosen) FontWeight.Bold else FontWeight.Normal, maxLines = 1,
+            )
+        }
+    }, Modifier.fillMaxWidth()) { items, limits ->
+        val labels = items.map { it.measure(Constraints()) }
+        layout(limits.maxWidth, labels.maxOf { it.height }) {
+            labels.forEachIndexed { i, label ->
+                // The first and last may stick out a little, into the panel's padding.
+                label.place((thumbX(fraction(Speeds[i]), limits.maxWidth.toFloat()) - label.width / 2f).roundToInt(), 0)
+            }
+        }
+    }
+}
+
+/** Where the middle of a Material slider's 4 dp thumb is. */
+private fun Density.thumbX(fraction: Float, width: Float) = 2.dp.toPx() + fraction * (width - 4.dp.toPx())
 
 @Composable
 private fun SharpenPanel(a: PlayerActivity, close: () -> Unit) {
