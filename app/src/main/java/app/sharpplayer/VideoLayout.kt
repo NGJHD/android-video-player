@@ -6,16 +6,19 @@ import android.view.ViewGroup
 import kotlin.math.roundToInt
 
 enum class Aspect(val label: String) {
-    FIT("Fit"), CROP("Crop"), STRETCH("Stretch");
+    FIT("Fit"), CROP("Crop"), STRETCH("Stretch"), ORIGINAL("100%"); // saved by position: add new ones at the end
 
     val next get() = entries[(ordinal + 1) % entries.size]
 }
 
-/** Centres the video surface at the size implied by the aspect mode; CROP overflows and is clipped. */
+/** Centres the video surface at the size implied by the aspect mode; CROP overflows and is clipped, and so can ORIGINAL. */
 class VideoLayout(context: Context) : ViewGroup(context) {
     val surface = SurfaceView(context).also(::addView)
     var onSize: (Int, Int) -> Unit = { _, _ -> }
     var videoRatio = 0f
+        set(v) { if (field != v) { field = v; requestLayout() } }
+    /** The whole frame in its own pixels, for ORIGINAL. */
+    var videoSize = 0 to 0
         set(v) { if (field != v) { field = v; requestLayout() } }
     var crop = Crop.NONE
         set(v) { if (field != v) { field = v; requestLayout() } }
@@ -33,6 +36,13 @@ class VideoLayout(context: Context) : ViewGroup(context) {
         val w = MeasureSpec.getSize(widthSpec)
         val h = MeasureSpec.getSize(heightSpec)
         setMeasuredDimension(w, h)
+        if (aspect == Aspect.ORIGINAL && videoSize.first > 0) {
+            surface.measure(
+                MeasureSpec.makeMeasureSpec(videoSize.first, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(videoSize.second, MeasureSpec.EXACTLY),
+            )
+            return
+        }
         // The picture gets the target size. Any black bars around it end up outside, or black on black.
         val (cw, ch) = target(w, h)
         surface.measure(

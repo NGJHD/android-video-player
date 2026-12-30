@@ -17,7 +17,7 @@
   closes, replaces the player. That takes a moment and resets the duration to unknown: keep showing the old position and
   duration until the new one is known, and stop listening to the old player first, or the UI flickers.
 - Never change the effects on a resize: a paused picture ends up clipped or black. Frames are always rendered at the "Fit" size
-  (`setFixedSize`) and the display scales them. A new screen size replaces the player.
+  (`setFixedSize`) and the display scales them. A new screen size replaces the player, and so does switching to or from 100%.
 - Slider changes on a paused frame need `VideoFrameProcessor.REDRAW` plus the replayable cache (`Renderers.kt`). Only when paused
   and READY; otherwise remember it (`redrawWhenReady`).
 - `onVideoSizeChanged` reports the size *after* effects. Take the aspect ratio from the track format.

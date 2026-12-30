@@ -22,6 +22,7 @@ class SharpenParams {
     @Volatile var boxWidth = 0 // the player area on screen
     @Volatile var boxHeight = 0
     @Volatile var crop = Crop.NONE
+    @Volatile var original = false // 100%: keep the video's own size
     @Volatile var radius = 0.07f // 0..1, see [autoRadius]
     @Volatile var strength = 0.5f // 0..1, see [autoStrength]
     @Volatile var scale = 1f // screen size / video size, set by the first GL step
@@ -35,10 +36,11 @@ fun fit(ratio: Float, w: Int, h: Int): Pair<Int, Int> =
 fun sharpenEffects(params: SharpenParams): List<Effect> =
     listOf(FitToScreen(params), GlEffect { _, hdr -> SharpenProgram(params, hdr) })
 
-/** Scales to the on-screen size before sharpening. */
+/** Scales to the on-screen size before sharpening. Nothing to scale at 100%. */
 private class FitToScreen(private val params: SharpenParams) : MatrixTransformation {
     override fun configure(inputWidth: Int, inputHeight: Int): Size {
-        if (params.boxWidth <= 0 || params.boxHeight <= 0) return Size(inputWidth, inputHeight)
+        if (params.original) params.scale = 1f
+        if (params.original || params.boxWidth <= 0 || params.boxHeight <= 0) return Size(inputWidth, inputHeight)
         val (w, h) = frameSize(inputWidth.toFloat() / inputHeight, params.boxWidth, params.boxHeight, params.crop)
         params.scale = w / inputWidth.toFloat()
         return Size(w, h)

@@ -32,6 +32,7 @@ import androidx.media3.common.text.Cue
 import androidx.media3.common.text.CueGroup
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -83,7 +84,7 @@ class PlayerActivity : ComponentActivity() {
     var strength by mutableFloatStateOf(0.5f)
     private var videoWidth by mutableIntStateOf(0)
     /** How much the video is enlarged to fit the screen, as in [SharpenParams.scale]. */
-    val scale get() = if (videoWidth > 0 && layout.height > 0) {
+    val scale get() = if (videoWidth > 0 && layout.height > 0 && aspect != Aspect.ORIGINAL) {
         frameSize(layout.videoRatio, layout.width, layout.height, sharpen.crop).first / videoWidth.toFloat()
     } else 1f
     val sharpening get() = sharpenOn && (unsharp > 0 || cas > 0)
@@ -136,6 +137,7 @@ class PlayerActivity : ComponentActivity() {
         software = prefs.software
         looping = prefs.looping
         aspect = prefs.aspect
+        sharpen.original = aspect == Aspect.ORIGINAL
         subtitleSize = prefs.subtitleSize
         subtitleMargin = prefs.subtitleMargin
         layout = VideoLayout(this)
@@ -330,6 +332,10 @@ class PlayerActivity : ComponentActivity() {
                 val turned = f.rotationDegrees % 180 != 0
                 val ratio = f.width * f.pixelWidthHeightRatio / f.height
                 videoWidth = if (turned) f.height else f.width
+                // Pixels that are not square are only ever made larger, as Media3 does.
+                val w = (f.width * maxOf(f.pixelWidthHeightRatio, 1f)).roundToInt()
+                val h = (f.height / minOf(f.pixelWidthHeightRatio, 1f)).roundToInt()
+                layout.videoSize = if (turned) h to w else w to h
                 layout.videoRatio = if (turned) 1 / ratio else ratio
                 sizeSurface()
             }
@@ -382,15 +388,28 @@ class PlayerActivity : ComponentActivity() {
     private val resized = Runnable { if (effectsOn && currentUri != null && !isDestroyed) rebuild() }
 
     /**
-     * Sharpened frames are rendered at the "Fit" size whatever the aspect mode; the display scales the
-     * surface to the view. So changing the aspect never touches the pipeline, even when paused.
+     * Sharpened frames are rendered at the "Fit" size for Fit, Crop and Stretch; the display scales the
+     * surface to the view. So changing between those never touches the pipeline, even when paused.
+     * At 100% they are rendered at the video's own size.
      */
+    private fun renderSize(): Pair<Int, Int>? = when {
+        layout.videoRatio <= 0 || sharpen.boxWidth <= 0 -> null
+        sharpen.original -> layout.videoSize
+        else -> frameSize(layout.videoRatio, sharpen.boxWidth, sharpen.boxHeight, sharpen.crop)
+    }
+
     private fun sizeSurface() {
         val holder = layout.surface.holder
-        if (effectsOn && layout.videoRatio > 0 && sharpen.boxWidth > 0) {
-            val (w, h) = frameSize(layout.videoRatio, sharpen.boxWidth, sharpen.boxHeight, sharpen.crop)
-            holder.setFixedSize(w, h)
-        } else holder.setSizeFromLayout()
+        val size = renderSize()
+        if (effectsOn && size != null) holder.setFixedSize(size.first, size.second) else holder.setSizeFromLayout()
+    }
+
+    /** For changes to what [renderSize] depends on: a new size needs a new pipeline. */
+    private fun resizing(change: () -> Unit) {
+        val before = renderSize()
+        change()
+        sizeSurface()
+        if (effectsOn && before != renderSize() && player.playbackState != Player.STATE_IDLE) rebuild()
     }
 
     private fun redraw() {
@@ -429,15 +448,10 @@ class PlayerActivity : ComponentActivity() {
     private fun useCrop() {
         val crop = if (autoCrop) bars ?: Crop.NONE else Crop.NONE
         if (crop == sharpen.crop) return
-        fun size() = if (layout.videoRatio > 0 && sharpen.boxWidth > 0) {
-            frameSize(layout.videoRatio, sharpen.boxWidth, sharpen.boxHeight, sharpen.crop)
-        } else null
-        val before = size()
-        sharpen.crop = crop
-        layout.crop = crop
-        sizeSurface()
-        // The sharpened picture is made at screen size, so a new size needs a restart.
-        if (effectsOn && before != size() && player.playbackState != Player.STATE_IDLE) rebuild()
+        resizing {
+            sharpen.crop = crop
+            layout.crop = crop
+        }
     }
 
     fun toggleAutoCrop() {
@@ -507,6 +521,7 @@ class PlayerActivity : ComponentActivity() {
     fun nextAspect() {
         aspect = aspect.next
         prefs.aspect = aspect
+        resizing { sharpen.original = aspect == Aspect.ORIGINAL }
     }
 
     fun toggleLoop() {
