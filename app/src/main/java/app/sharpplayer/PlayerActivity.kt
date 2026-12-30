@@ -79,7 +79,7 @@ class PlayerActivity : ComponentActivity() {
     var unsharp by mutableFloatStateOf(0f)
     var cas by mutableFloatStateOf(0f)
     var sharpenOn by mutableStateOf(true)
-    var radius by mutableFloatStateOf(0.1f)
+    var radius by mutableFloatStateOf(0.07f)
     var strength by mutableFloatStateOf(0.5f)
     private var videoWidth by mutableIntStateOf(0)
     /** How much the video is enlarged to fit the screen, as in [SharpenParams.scale]. */

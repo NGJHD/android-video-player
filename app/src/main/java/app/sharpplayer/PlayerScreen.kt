@@ -75,8 +75,10 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 private enum class Panel { NONE, SHARPEN, SPEED, SUBTITLES, INFO }
-/** [level] (0..1) adds a bar, on the side of the screen being dragged. */
-private class Hint(val text: String, val icon: ImageVector? = null, val level: Float? = null, val onLeft: Boolean = false)
+/** [level] (0..1) adds a bar, on the side of the screen being dragged. [brief]: fades out by itself after a second. */
+private class Hint(
+    val text: String, val icon: ImageVector? = null, val level: Float? = null, val onLeft: Boolean = false, val brief: Boolean = false,
+)
 private val Scrim = Color(0x88000000)
 private val Amber = Color(0xFFFFC107)
 
@@ -92,6 +94,7 @@ fun PlayerScreen(a: PlayerActivity) = MaterialTheme(Colors) {
     var barHeight by remember { mutableIntStateOf(0) } // the bottom controls, taskbar included
     val short = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 500.dp
     val flash = remember { Animatable(0f) }
+    val hintAlpha = remember { Animatable(1f) }
     fun close() { if (panel == Panel.SHARPEN) a.finishSharpen(); panel = Panel.NONE }
 
     LaunchedEffect(controls) { a.showBars(controls) }
@@ -100,6 +103,10 @@ fun PlayerScreen(a: PlayerActivity) = MaterialTheme(Colors) {
     }
     LaunchedEffect(a.shots) {
         if (a.shots > 0) { flash.animateTo(1f, tween(90)); flash.animateTo(0f, tween(550)) }
+    }
+    LaunchedEffect(hint) {
+        hintAlpha.snapTo(1f)
+        if (hint?.brief == true) { delay(1000); hintAlpha.animateTo(0f, tween(300)); hint = null }
     }
     androidx.activity.compose.BackHandler(panel != Panel.NONE) { close() }
 
@@ -142,7 +149,8 @@ fun PlayerScreen(a: PlayerActivity) = MaterialTheme(Colors) {
         }
         hint?.let { h ->
             Row(
-                Modifier.align(Alignment.Center).background(Color(0xAA000000), RoundedCornerShape(20.dp)).padding(28.dp, 18.dp),
+                Modifier.align(Alignment.Center).graphicsLayer { alpha = hintAlpha.value }
+                    .background(Color(0xAA000000), RoundedCornerShape(20.dp)).padding(28.dp, 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 h.icon?.let { Icon(it, null, Modifier.size(72.dp), Color.White) }
@@ -476,7 +484,7 @@ private fun Gestures(a: PlayerActivity, onTap: () -> Unit, hint: (Hint?) -> Unit
                         else -> a.togglePlay()
                     }
                 },
-                onLongPress = { if (a.playing) { boosted = true; a.boost(true); hint(Hint("2X")) } },
+                onLongPress = { if (a.playing) { boosted = true; a.boost(true); hint(Hint("2X", brief = true)) } },
                 onPress = {
                     tryAwaitRelease()
                     if (boosted) { boosted = false; a.boost(false); hint(null) }

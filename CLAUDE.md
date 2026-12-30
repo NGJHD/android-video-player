@@ -14,7 +14,7 @@ Typical videos: 720p and 1080p `.mkv`/`.mp4` with AC3 or DTS sound, SRT or ASS s
   Live, also when paused. Hold to compare, Cancel, on/off switch.
 - Those two sliders are set for 1080p and must mean the same on every video. Never scale them behind the scenes.
 - Videos that are enlarged to fit the screen get an automatic Strength and Radius on top, from the enlargement, not the
-  resolution. Two sliders set how strongly each reacts (defaults 50% and 10%). The aim: set everything once, never touch it
+  resolution. Two sliders set how strongly each reacts (defaults 50% and 7%). The aim: set everything once, never touch it
   per video.
 
 **Player**
@@ -23,6 +23,7 @@ Typical videos: 720p and 1080p `.mkv`/`.mp4` with AC3 or DTS sound, SRT or ASS s
 - Auto crop: one fixed crop per video, before Fit. Only bars that are pure black (not dark grey) in the whole video.
 - Brightness: the last level set in the app, for every video, ignoring the phone's.
 - Rotate cycles Auto (follows the tilt even with the phone's auto-rotate off), Landscape, Portrait, until the app is closed.
+- Hold plays at 2x until released. Its label fades after a second: nothing may stay over the picture.
 - Subtitle font size, margin and offset. The size on screen must match the setting everywhere.
 - Prefer immediate actions to pop-ups (Fit just cycles). Toolbar buttons are grouped by purpose, each
   group in a visible box: put a new one in its group. Toggles say what they did in a toast.

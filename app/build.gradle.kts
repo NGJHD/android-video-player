@@ -17,8 +17,8 @@ android {
         applicationId = "app.sharpplayer"
         minSdk = 30
         targetSdk = 36
-        versionCode = 16
-        versionName = "1.15"
+        versionCode = 17
+        versionName = "1.16"
     }
     signingConfigs {
         if (keys.containsKey("storeFile")) create("release") {
