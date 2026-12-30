@@ -1,15 +1,16 @@
-> **Read `STANDARD.md` first** (the owner's standing rules for every project).
+> **Read `STANDARD.md` first** (the owner's standing rules for every project; not in this repo).
 
 # Sharp Player (Android)
 
 The owner's replacement for MX Player, made because MX Player cannot sharpen video. Everything they do not use was left out.
-Sideloaded on their Galaxy Z Fold 7 (Android 17). Private repo `NGJHD/android-video-player`, not on Play.
-Their videos: mostly 720p and 1080p `.mkv`/`.mp4` with AC3 or DTS sound, SRT or ASS subtitles, and some small odd-sized clips.
+Sideloaded on a Galaxy Z Fold 7 (Android 17), and shared with friends, so it must also work on other phones. Not on Play.
+Public repo `NGJHD/android-video-player`: nothing personal in docs, screenshots or commits.
+Typical videos: 720p and 1080p `.mkv`/`.mp4` with AC3 or DTS sound, SRT or ASS subtitles, and some small odd-sized clips.
 
 ## Requirements (from the owner)
 
 **Sharpening**
-- Unsharp mask and CAS, each with its own slider, usable together (defaults 75% and 45%, so a fresh install sharpens).
+- Unsharp mask and CAS, each with its own slider, usable together (defaults 75% and 50%, so a fresh install sharpens).
   Live, also when paused. Hold to compare, Cancel, on/off switch.
 - Those two sliders are set for 1080p and must mean the same on every video. Never scale them behind the scenes.
 - Videos that are enlarged to fit the screen get an automatic Strength and Radius on top, from the enlargement, not the
@@ -59,6 +60,7 @@ bookmarks, equalizer, playlists, A-B repeat, sleep timer.
 
 - `BUILD_NOTES.md`: build and test commands, and traps already hit. Read before changing playback, sharpening or seeking.
 - `RELEASE_GUIDE.md`: publishing a version.
+- `THIRD-PARTY-NOTICES.md`: the source is MIT, but the APK is GPL v3 because of nextlib. Update it when adding a library.
 
 Other sessions share this PC's emulators and adb server: always use `adb -s <serial>`, never `adb kill-server`.
 Never test Delete on the owner's phone.

@@ -5,8 +5,8 @@
 - `gradlew assembleRelease` -> `app/build/outputs/apk/release/app-release.apk`. A first build is slow: do not put a timeout on it.
 - Raise `versionCode` for every version. Release uses R8 and is arm64 only (17 MB).
 - For an emulator: `gradlew assembleRelease -Pemulator` adds x86_64 with the same code. Build again without it before shipping.
-- Signing: `sharpplayer.jks` + `keystore.properties` (gitignored). Copies in OneDrive, see `RELEASE_GUIDE.md`.
-- nextlib's version prefix must equal the Media3 version. It needs Kotlin 2.2+. It is GPL-3.0, which matters if this is ever published.
+- Signing: `sharpplayer.jks` + `keystore.properties` (gitignored, backed up by the owner).
+- nextlib's version prefix must equal the Media3 version. It needs Kotlin 2.2+. It is GPL-3.0, see `THIRD-PARTY-NOTICES.md`.
 - After updating a library, test sharpening and AC3/DTS on the **release** build: both use names R8 could strip (`proguard-rules.pro`).
 
 ## Playback traps (each was a real bug)

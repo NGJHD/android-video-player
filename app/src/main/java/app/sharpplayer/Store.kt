@@ -137,7 +137,7 @@ class Prefs(context: Context) {
         get() = p.getFloat("radiusStrength", 0.1f)
         set(v) = p.edit().putFloat("radiusStrength", v).apply()
     var cas: Float
-        get() = p.getFloat("cas", 0.45f)
+        get() = p.getFloat("cas", 0.5f)
         set(v) = p.edit().putFloat("cas", v).apply()
     var lastId: Long
         get() = p.getLong("last", -1)
