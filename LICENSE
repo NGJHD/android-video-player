@@ -19,13 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-This licence covers the source in this repository: `server/`, `web/`,
-`prompts/`, the batch files and the documentation.
-
-It does NOT cover the models and binaries that `DOWNLOAD_MODELS.bat` fetches
-into `bin/`, `models/` and `runtime/`. Those keep their own licences, and a
-folder assembled by that script is a collection of separately-licensed works.
-See THIRD_PARTY_NOTICES.md.
