@@ -87,7 +87,6 @@ private val Amber = Color(0xFFFFC107)
 fun PlayerScreen(a: PlayerActivity) = MaterialTheme(Colors) {
     var controls by remember { mutableStateOf(true) }
     var panel by remember { mutableStateOf(Panel.NONE) }
-    var aspect by remember { mutableStateOf(Aspect.FIT) }
     var hint by remember { mutableStateOf<Hint?>(null) }
     var pressed by remember { mutableIntStateOf(0) } // restarts the auto-hide timer
     var panelHeight by remember { mutableIntStateOf(0) } // of a panel at the bottom
@@ -111,7 +110,7 @@ fun PlayerScreen(a: PlayerActivity) = MaterialTheme(Colors) {
     androidx.activity.compose.BackHandler(panel != Panel.NONE) { close() }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
-        AndroidView({ a.layout }, Modifier.fillMaxSize()) { it.aspect = aspect }
+        AndroidView({ a.layout }, Modifier.fillMaxSize()) { it.aspect = a.aspect }
         AndroidView({ context ->
             SubtitleView(context).apply {
                 // Styled subtitles (ASS) bring their own size, relative to this view, which would override the slider.
@@ -187,9 +186,9 @@ fun PlayerScreen(a: PlayerActivity) = MaterialTheme(Colors) {
                         Text(" Sharpen", color = sharp, fontSize = 16.sp)
                     }
                     AutoCropButton(a.autoCrop) { a.toggleAutoCrop(); pressed++ }
-                    TextButton({ aspect = aspect.next; pressed++ }) {
+                    TextButton({ a.nextAspect(); pressed++ }) {
                         Icon(Icons.Filled.AspectRatio, null, tint = Color.White)
-                        Text(" ${aspect.label}", color = Color.White, fontSize = 16.sp)
+                        Text(" ${a.aspect.label}", color = Color.White, fontSize = 16.sp)
                     }
                     val rotation = Rotation.current
                     Btn(

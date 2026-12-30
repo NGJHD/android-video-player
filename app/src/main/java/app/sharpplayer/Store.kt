@@ -158,6 +158,12 @@ class Prefs(context: Context) {
     var software: Boolean
         get() = p.getBoolean("software", false)
         set(v) = p.edit().putBoolean("software", v).apply()
+    var aspect: Aspect
+        get() = Aspect.entries.getOrElse(p.getInt("aspect", 0)) { Aspect.FIT }
+        set(v) = p.edit().putInt("aspect", v.ordinal).apply()
+    var looping: Boolean
+        get() = p.getBoolean("looping", false)
+        set(v) = p.edit().putBoolean("looping", v).apply()
     var subtitleSize: Float
         get() = p.getFloat("subtitleSize", 1f)
         set(v) = p.edit().putFloat("subtitleSize", v).apply()

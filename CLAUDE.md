@@ -23,6 +23,7 @@ Typical videos: 720p and 1080p `.mkv`/`.mp4` with AC3 or DTS sound, SRT or ASS s
 - Auto crop: one fixed crop per video, before Fit. Only bars that are pure black (not dark grey) in the whole video.
 - Brightness: the last level set in the app, for every video, ignoring the phone's.
 - Rotate cycles Auto (follows the tilt even with the phone's auto-rotate off), Landscape, Portrait, until the app is closed.
+- Loop and Fit/Crop/Stretch are remembered, for every video. Speed and mute are not.
 - Hold plays at 2x until released. Its label fades after a second: nothing may stay over the picture.
 - Subtitle font size, margin and offset. The size on screen must match the setting everywhere.
 - Prefer immediate actions to pop-ups (Fit just cycles). Toolbar buttons are grouped by purpose, each

@@ -1,8 +1,8 @@
 # Release guide
 
-Run these in PowerShell, in the project folder. Replace `1.17` with your new version.
+Run these in PowerShell, in the project folder. Replace `1.18` with your new version.
 
-1. **Raise the version** in `app\build.gradle.kts`: add 1 to `versionCode` (always) and set `versionName` (e.g. `"1.17"`).
+1. **Raise the version** in `app\build.gradle.kts`: add 1 to `versionCode` (always) and set `versionName` (e.g. `"1.18"`).
 2. **Build.** It must end with `BUILD SUCCESSFUL`.
    ```
    .\gradlew.bat assembleRelease
@@ -11,14 +11,14 @@ Run these in PowerShell, in the project folder. Replace `1.17` with your new ver
    ```
    git status
    git add -A
-   git commit -m "v1.17: what you changed"
+   git commit -m "v1.18: what you changed"
    git push
    ```
 4. **Publish**, then delete the copied APK.
    ```
-   copy app\build\outputs\apk\release\app-release.apk sharp-player-v1.17.apk
-   gh release create v1.17 sharp-player-v1.17.apk --title "v1.17" --notes "What changed."
-   del sharp-player-v1.17.apk
+   copy app\build\outputs\apk\release\app-release.apk sharp-player-v1.18.apk
+   gh release create v1.18 sharp-player-v1.18.apk --title "v1.18" --notes "What changed."
+   del sharp-player-v1.18.apk
    ```
 5. **Install on the phone.** Download the APK from the
    [releases page](https://github.com/NGJHD/android-video-player/releases) and open it.

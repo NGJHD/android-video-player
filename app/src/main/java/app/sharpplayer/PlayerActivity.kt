@@ -88,6 +88,7 @@ class PlayerActivity : ComponentActivity() {
     } else 1f
     val sharpening get() = sharpenOn && (unsharp > 0 || cas > 0)
     var looping by mutableStateOf(false)
+    var aspect by mutableStateOf(Aspect.FIT)
     var muted by mutableStateOf(false)
     var software by mutableStateOf(false)
     var decoder by mutableStateOf("")
@@ -133,6 +134,8 @@ class PlayerActivity : ComponentActivity() {
         autoCrop = prefs.autoCrop
         prefs.brightness.takeIf { it >= 0 }?.let(::changeBrightness)
         software = prefs.software
+        looping = prefs.looping
+        aspect = prefs.aspect
         subtitleSize = prefs.subtitleSize
         subtitleMargin = prefs.subtitleMargin
         layout = VideoLayout(this)
@@ -501,8 +504,14 @@ class PlayerActivity : ComponentActivity() {
         savePosition()
     }
 
+    fun nextAspect() {
+        aspect = aspect.next
+        prefs.aspect = aspect
+    }
+
     fun toggleLoop() {
         looping = !looping
+        prefs.looping = looping
         toast(if (looping) "Video is now on repeat mode" else "Video is no longer on repeat mode")
         player.repeatMode = if (looping) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
     }
