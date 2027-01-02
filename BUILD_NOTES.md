@@ -50,6 +50,8 @@
 - Rotation on large screens: stock Android ignores orientation requests there (`adb shell wm set-ignore-orientation-request false`
   to test). The Fold 7 allows them.
 - Auto crop: 40 frames, once per file, then remembered. On the inner screen a wide film is limited by width, so nothing visibly changes.
+- A `LazyColumn` with keys stays at the same item when the order changes, so sorting must scroll to the top. Test lists with more
+  videos than fit on the screen.
 - Folder delete: direct with all-files access. Otherwise `createDeleteRequest`, where Android asks a second time.
 
 ## Testing

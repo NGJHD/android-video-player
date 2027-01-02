@@ -29,6 +29,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -86,6 +87,7 @@ class MainActivity : ComponentActivity() {
     private var excluded by mutableStateOf<Set<String>>(emptySet())
     private var sort by mutableStateOf(Sort.NAME)
     private var descending by mutableStateOf(false)
+    private var toTop by mutableStateOf(false)
     private var deletingDirs = emptySet<String>()
 
     private val ask = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refresh() }
@@ -126,7 +128,7 @@ class MainActivity : ComponentActivity() {
         refresh()
     }
 
-    private fun refresh() {
+    private fun refresh(resorted: Boolean = false) {
         allFiles = Environment.isExternalStorageManager()
         granted = allFiles || checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
         lastId = prefs.lastId
@@ -137,6 +139,7 @@ class MainActivity : ComponentActivity() {
         descending = prefs.descending
         if (granted) lifecycleScope.launch {
             videos = withContext(Dispatchers.IO) { loadVideos(this@MainActivity).visible(prefs).sorted(prefs) }
+            if (resorted) toTop = true
         }
     }
 
@@ -188,6 +191,12 @@ class MainActivity : ComponentActivity() {
         }
         if (settings) return SettingsPage { settings = false }
         val last = all.find { it.id == lastId }
+        val list = rememberLazyListState()
+        // Otherwise the list stays at the video that was on top, wherever the new order puts it.
+        if (toTop) SideEffect {
+            list.requestScrollToItem(0)
+            toTop = false
+        }
         val insets = WindowInsets.safeDrawing.asPaddingValues()
         val page = rememberGraphicsLayer() // the page as drawn, for the strip to blur
 
@@ -237,7 +246,7 @@ class MainActivity : ComponentActivity() {
                     Button({ ask.launch(permission) }, Modifier.padding(top = 12.dp)) { Text("Allow video access") }
                     TextButton({ openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS) }) { Text("Open app settings") }
                 } else LazyColumn(
-                    Modifier.fillMaxSize(),
+                    Modifier.fillMaxSize(), list,
                     contentPadding = PaddingValues(bottom = insets.calculateBottomPadding() + if (last != null) 100.dp + StripGap * 2 else 0.dp),
                 ) {
                     if (videos?.isEmpty() == true) item { Text("No videos found.", Modifier.padding(16.dp)) }
@@ -291,11 +300,11 @@ class MainActivity : ComponentActivity() {
                     DropdownMenuItem(
                         { Text(s.label, color = if (current) Highlight else Color.White) },
                         {
-                            // Biggest and longest first; choosing the same one again flips it.
+                            // Biggest, longest and newest first; choosing the same one again flips it.
                             prefs.descending = if (current) !descending else s != Sort.NAME
                             prefs.sort = s
                             open = false
-                            refresh()
+                            refresh(resorted = true)
                         },
                         trailingIcon = {
                             if (current) Icon(

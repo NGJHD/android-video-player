@@ -15,7 +15,7 @@ import kotlin.math.abs
 
 data class Video(
     val id: Long, val name: String, val path: String, val folderId: Long, val folder: String,
-    val durationMs: Long, val size: Long,
+    val durationMs: Long, val size: Long, val modified: Long,
 ) {
     val uri: Uri get() = ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)
     val title get() = name.substringBeforeLast('.')
@@ -25,18 +25,19 @@ data class Video(
 @Suppress("DEPRECATION") // DATA is still the only link from a video to the .srt beside it
 fun loadVideos(context: Context): List<Video> {
     val m = MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-    val cols = arrayOf("_id", "_display_name", "_data", "bucket_id", "bucket_display_name", "duration", "_size")
+    val cols = arrayOf("_id", "_display_name", "_data", "bucket_id", "bucket_display_name", "duration", "_size", "date_modified")
     val out = ArrayList<Video>()
     context.contentResolver.query(m, cols, null, null, null)?.use { c ->
         while (c.moveToNext()) out += Video(
             c.getLong(0), c.getString(1) ?: "?", c.getString(2) ?: "", c.getLong(3),
-            c.getString(4) ?: "Internal storage", c.getLong(5), c.getLong(6),
+            c.getString(4) ?: "Internal storage", c.getLong(5), c.getLong(6), c.getLong(7),
         )
     }
     return out
 }
 
-enum class Sort(val label: String) { NAME("Name"), RUNTIME("Runtime"), SIZE("File size") }
+// Saved by position: add new ones at the end.
+enum class Sort(val label: String) { NAME("Name"), RUNTIME("Runtime"), SIZE("File size"), MODIFIED("Last modified") }
 
 fun List<Video>.sorted(prefs: Prefs): List<Video> {
     val byName = Comparator<Video> { x, y -> naturalCompare(x.name, y.name) }
@@ -44,6 +45,7 @@ fun List<Video>.sorted(prefs: Prefs): List<Video> {
         Sort.NAME -> byName
         Sort.RUNTIME -> compareBy<Video> { it.durationMs }.then(byName)
         Sort.SIZE -> compareBy<Video> { it.size }.then(byName)
+        Sort.MODIFIED -> compareBy<Video> { it.modified }.then(byName)
     }
     return sortedWith(if (prefs.descending) c.reversed() else c)
 }
